@@ -1,0 +1,386 @@
+; Plays the music, on the Z80: three tones and the noise, a step at a time, as
+; the main processor nudges it every frame. It's told what to play with a
+; byte: $80 and up is a tune, and the rest are effects, which borrow the
+; third tone and the noise from the tune for a moment.
+;
+; A tune is how many frames there are to a step, and where each of its four
+; parts is. In a part:
+;       1 to 72         a note, from G in the second octave
+;       0               a rest
+;       $80 + n         how many steps every note's for, from here on
+;       $C0 + n         which of the shapes it has, from here on
+;       $D0             the phrase at an address, and then back here
+;       $D1             the end of a phrase
+;       $D2             to an address, for good
+; For the noise, a note is one of the drums.
+
+EAR_R   equ $4000               ; the sound chip, a side at a time
+EAR_L   equ $4001
+MAIL    equ $8000
+
+; What's kept for each part, from IX.
+P_AT    equ 0                   ; where it's got to
+P_LEFTOF equ 2                   ; steps left of this note
+P_LONG  equ 3                   ; steps in each
+P_SHAPE equ 4                   ; where its loudness has got to
+P_WHICH equ 6                   ; and where that begins
+P_PITCH equ 8
+P_BACK  equ 10                  ; where the phrase came from
+P_QUIETL equ 12                  ; how much quieter it is on each side
+P_QUIETR equ 13
+P_CHIP  equ 14                  ; its number, where the chip has it
+P_SIZE  equ 16
+
+Parts   equ $F00
+Playing equ Parts+P_SIZE*4
+Speed   equ Playing+1           ; frames to a step
+Count   equ Playing+2           ; and those left of this one
+Busy    equ Playing+3           ; what an effect has: 1 the third tone, 2 the noise
+Which   equ Playing+4           ; the noise it's making
+Effect  equ Playing+5           ; and where it's got to
+
+        di
+        ld sp,$1000
+        ld hl,Parts
+        ld b,P_SIZE*4+8
+clear:  ld (hl),0
+        inc hl
+        djnz clear
+        call Hush
+wait:   jr wait                 ; (Everything's done when it's nudged.)
+
+        ds $38-$,0
+        ei
+        reti
+
+        ds $66-$,0
+        push af
+        push bc
+        push de
+        push hl
+        push ix
+        ld a,(MAIL)
+        or a
+        call nz,Told
+        call Music
+        call Noises
+        pop ix
+        pop hl
+        pop de
+        pop bc
+        pop af
+        retn
+
+Hush:   ld hl,Silence
+        ld b,4
+.next:  ld a,(hl)
+        ld (EAR_L),a
+        ld (EAR_R),a
+        inc hl
+        djnz .next
+        ret
+Silence: db $9F,$BF,$DF,$FF
+
+; A: what to play.
+Told:   cp $80
+        jr nc,Tune
+        ld hl,Effects-2
+        call Word
+        ld (Effect),hl
+        ret
+
+Word:   add a,a                 ; HL: the A'th word from HL
+        ld e,a
+        ld d,0
+        add hl,de
+        ld a,(hl)
+        inc hl
+        ld h,(hl)
+        ld l,a
+        ret
+
+Tune:   and $7F
+        ld (Playing),a
+        jr z,Hush
+        ld hl,Tunes-2
+        call Word
+        ld a,(hl)
+        inc hl
+        ld (Speed),a
+        ld a,1
+        ld (Count),a
+        ld ix,Parts
+        ld de,Sides
+        ld b,4
+.part:  ld a,(hl)
+        ld (ix+P_AT),a
+        inc hl
+        ld a,(hl)
+        ld (ix+P_AT+1),a
+        inc hl
+        ld (ix+P_LEFTOF),1
+        ld (ix+P_LONG),1
+        ld (ix+P_SHAPE),Quiet&255
+        ld (ix+P_SHAPE+1),Quiet/256
+        ld a,(de)
+        ld (ix+P_QUIETL),a
+        inc de
+        ld a,(de)
+        ld (ix+P_QUIETR),a
+        inc de
+        ld a,(de)
+        ld (ix+P_CHIP),a
+        inc de
+        push bc
+        ld bc,P_SIZE
+        add ix,bc
+        pop bc
+        djnz .part
+        ret
+Sides:  db 0,0,0, 0,5,$20, 5,0,$40, 1,1,$60
+
+Music:  ld a,(Playing)
+        or a
+        ret z
+        ld hl,Count
+        dec (hl)
+        ld c,0
+        jr nz,.go
+        ld a,(Speed)
+        ld (hl),a
+        inc c                   ; it's time for a step
+.go:    ld ix,Parts
+        ld b,4
+.part:  push bc
+        bit 0,c
+        call nz,Step
+        call Shape
+        pop bc
+        ld de,P_SIZE
+        add ix,de
+        djnz .part
+        ret
+
+Step:   dec (ix+P_LEFTOF)
+        ret nz
+        ld l,(ix+P_AT)
+        ld h,(ix+P_AT+1)
+.read:  ld a,(hl)
+        inc hl
+        cp $80
+        jr c,.note
+        cp $C0
+        jr nc,.other
+        and $3F
+        ld (ix+P_LONG),a
+        jr .read
+.other: cp $D0
+        jr nc,.go
+        and 15
+        push hl
+        ld hl,Shapes
+        call Word
+        ld (ix+P_WHICH),l
+        ld (ix+P_WHICH+1),h
+        pop hl
+        jr .read
+.go:    jr z,.phrase
+        cp $D1
+        jr z,.back
+        ld a,(hl)               ; for good
+        inc hl
+        ld h,(hl)
+        ld l,a
+        jr .read
+.phrase: ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld (ix+P_BACK),l
+        ld (ix+P_BACK+1),h
+        ex de,hl
+        jr .read
+.back:  ld l,(ix+P_BACK)
+        ld h,(ix+P_BACK+1)
+        jr .read
+.note:  ld (ix+P_AT),l
+        ld (ix+P_AT+1),h
+        ld c,(ix+P_LONG)
+        ld (ix+P_LEFTOF),c
+        or a
+        jr z,.rest
+        ld c,a
+        ld a,(ix+P_CHIP)
+        cp $60
+        ld a,c
+        jr z,.drum
+        ld hl,Pitches-2
+        call Word
+        ld (ix+P_PITCH),l
+        ld (ix+P_PITCH+1),h
+        ld a,(ix+P_WHICH)
+        ld (ix+P_SHAPE),a
+        ld a,(ix+P_WHICH+1)
+        ld (ix+P_SHAPE+1),a
+        ret
+.drum:  ld hl,Drums-2
+        call Word
+        ld a,(hl)
+        ld (ix+P_PITCH),a
+        inc hl
+        ld (ix+P_SHAPE),l
+        ld (ix+P_SHAPE+1),h
+        ld a,(Busy)             ; (An effect has the noise.)
+        and 2
+        ret nz
+        ld a,(ix+P_PITCH)
+        ld (EAR_R),a
+        ret
+.rest:  ld (ix+P_SHAPE),Quiet&255
+        ld (ix+P_SHAPE+1),Quiet/256
+        ret
+
+; How loud it is this frame. A shape is that, frame by frame: with $80 to stay there, and $40 to go up a very little, so that it shivers.
+Shape:  ld l,(ix+P_SHAPE)
+        ld h,(ix+P_SHAPE+1)
+        ld a,(hl)
+        bit 7,a
+        jr nz,.stay
+        inc hl
+        ld (ix+P_SHAPE),l
+        ld (ix+P_SHAPE+1),h
+.stay:  ld c,a                  ; is the voice its own?
+        ld a,(ix+P_CHIP)
+        ld b,1
+        cp $40
+        jr z,.maybe
+        inc b
+        cp $60
+        jr nz,.mine
+.maybe: ld a,(Busy)
+        and b
+        ret nz
+.mine:  ld a,(ix+P_CHIP)
+        cp $60
+        jr z,.loud
+        ld e,(ix+P_PITCH)
+        ld d,(ix+P_PITCH+1)
+        bit 6,c
+        jr z,.tone
+        inc de
+.tone:  ld a,e
+        and 15
+        or $80
+        or (ix+P_CHIP)
+        ld (EAR_L),a
+        ld a,e
+        repeat 4
+        srl d
+        rra
+        rend
+        and $3F
+        ld (EAR_L),a
+.loud:  ld a,c
+        and 15
+        ld c,a
+        ld d,(ix+P_QUIETL)
+        call Side
+        ld (EAR_L),a
+        ld d,(ix+P_QUIETR)
+        call Side
+        ld (EAR_R),a
+        ret
+Side:   ld a,c
+        add a,d
+        cp 15
+        jr c,.fine
+        ld a,15
+.fine:  or $90
+        or (ix+P_CHIP)
+        ret
+
+; An effect is steps of a frame each. Of a tone: 1, how quiet, and its pitch, as a word. Of noise: 2, how quiet, and which. Then 0.
+Noises: ld hl,(Effect)
+        ld a,h
+        or l
+        ret z
+        ld a,(Busy)             ; what it had last time is let go
+        ld c,a
+        ld a,(hl)
+        ld (Busy),a
+        inc hl
+        or a
+        jr z,.over
+        dec a
+        jr nz,.noise
+        ld a,(hl)
+        inc hl
+        or $D0
+        ld (EAR_L),a
+        ld (EAR_R),a
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
+        inc hl
+        ld (Effect),hl
+        ld a,e
+        and 15
+        or $C0
+        ld (EAR_L),a
+        ld a,e
+        repeat 4
+        srl d
+        rra
+        rend
+        and $3F
+        ld (EAR_L),a
+        ret
+.noise: ld a,(hl)
+        inc hl
+        or $F0
+        ld (EAR_L),a
+        ld (EAR_R),a
+        ld a,(hl)
+        inc hl
+        ld (Effect),hl
+        ld hl,Which             ; (Saying it again starts it again, so only if it's different.)
+        cp (hl)
+        ret z
+        ld (hl),a
+        ld (EAR_R),a
+        ret
+.over:  ld hl,0
+        ld (Effect),hl
+        xor a
+        ld (Which),a
+        ld a,$DF
+        ld (EAR_L),a
+        ld (EAR_R),a
+        ld a,$FF
+        ld (EAR_L),a
+        ld (EAR_R),a
+        ret
+
+; Half steps, from G in the second octave: how long each is, 96,000 to the second.
+Pitches: dw 980,925,873,824,777,734,693,654,617,582,550,519
+        dw 490,462,436,412,389,367,346,327,309,291,275,259
+        dw 245,231,218,206,194,183,173,163,154,146,137,130
+        dw 122,116,109,103,97,92,87,82,77,73,69,65
+        dw 61,58,55,51,49,46,43,41,39,36,34,32
+        dw 31,29,27,26,24,23,22,20,19,18,17,16
+
+Shapes: dw OfLead,OfPluck,OfBass,OfPad,OfBell,OfEcho
+Quiet:  db $8F
+OfLead: db 5,3,2,2,3,3,3,3,4,4,4,4,4,4,$44,$44,$44,4,4,4,$45,$45,$45,5,5,5,$46,$46,$46,6,6,6,$87
+OfPluck:db 3,3,4,5,6,7,8,8,9,9,10,10,11,11,12,12,13,13,$8F
+OfBass: db 3,2,2,3,3,3,4,4,4,5,5,5,5,6,6,6,6,7,7,7,8,8,9,10,$8B
+OfPad:  db 11,10,9,8,8,7,7,$87
+OfBell: db 4,4,5,5,6,6,7,7,8,8,8,9,9,9,10,10,10,10,11,11,11,12,12,12,12,13,13,13,13,14,14,$8F
+OfEcho: db 15,15,15,15,15,15,8,8,9,9,9,10,10,10,11,11,11,12,12,12,13,13,13,$8F
+
+; Drums: which noise, and its shape. A low one, a snap, and a tick.
+Drums:  dw OfThud,OfSnap,OfTick,OfSwish
+OfThud:  db $E2,3,4,6,8,11,$8F
+OfSnap:  db $E5,5,5,6,8,9,10,11,12,13,$8F
+OfTick:  db $E4,8,10,12,$8F
+OfSwish: db $E4,13,12,11,10,9,9,10,11,11,12,12,13,13,13,14,14,14,$8F

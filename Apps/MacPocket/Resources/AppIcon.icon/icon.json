@@ -1,0 +1,16 @@
+{
+  "fill" : { "linear-gradient" : [ "srgb:0.45000,0.58000,0.78000,1.00000", "srgb:0.17000,0.24000,0.39000,1.00000" ] },
+  "groups" : [
+    {
+      "layers" : [ { "image-name" : "stick.png", "name" : "stick" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.8 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    },
+    {
+      "layers" : [ { "image-name" : "clicks.png", "name" : "clicks" }, { "image-name" : "dish.png", "name" : "dish" } ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.4 },
+      "translucency" : { "enabled" : false, "value" : 0.5 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}

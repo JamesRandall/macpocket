@@ -1,0 +1,5 @@
+module CPocket {
+    header "pocket.h"
+    link "pocket"
+    export *
+}

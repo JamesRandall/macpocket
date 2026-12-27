@@ -1,0 +1,58 @@
+{
+  "name": "macpocket-debug",
+  "displayName": "MacPocket: Neo Geo Pocket debugger",
+  "description": "Debug Neo Geo Pocket and Pocket Color programs on MacPocket: breakpoints in your source, stepping forwards and backwards, registers, memory, disassembly and watchpoints.",
+  "version": "0.1.0",
+  "publisher": "AcornPlayground",
+  "license": "GPL-3.0-or-later",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Debuggers"],
+  "keywords": ["neo geo pocket", "tlcs-900", "z80", "emulator"],
+  "main": "./extension.js",
+  "activationEvents": ["onDebugResolve:macpocket", "onDebugDynamicConfigurations:macpocket"],
+  "contributes": {
+    "configuration": {
+      "title": "MacPocket",
+      "properties": {
+        "macpocket.server": {
+          "type": "string",
+          "default": "",
+          "description": "Where macpocket-mcp is. Leave it empty to use the one in MacPocket, wherever the app is."
+        }
+      }
+    },
+    "breakpoints": [{ "language": "asm" }, { "language": "asm-collection" }, { "language": "tlcs900" }, { "language": "c" }],
+    "debuggers": [
+      {
+        "type": "macpocket",
+        "label": "MacPocket (Neo Geo Pocket)",
+        "configurationAttributes": {
+          "launch": {
+            "required": ["program"],
+            "properties": {
+              "program": { "type": "string", "description": "What to run: TLCS-900/H source for MacPocket's own assembler, or a ROM." },
+              "symbols": { "type": "string", "description": "For a ROM: an ELF file, or a .sym or .map file." },
+              "model": { "type": "string", "enum": ["colour", "grey"], "description": "Which console: the Pocket Color, or the first one, in greys. Otherwise, whichever MacPocket's set to." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Stop at the program's first instruction." },
+              "window": { "type": "boolean", "default": true, "description": "Run in the MacPocket window. Otherwise in a hidden console." }
+            }
+          },
+          "attach": {
+            "properties": {
+              "symbols": { "type": "string", "description": "An ELF, .sym or .map file to take names and lines from." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Stop as soon as it's attached." }
+            }
+          }
+        },
+        "initialConfigurations": [
+          { "type": "macpocket", "request": "launch", "name": "Run on MacPocket", "program": "${workspaceFolder}/main.asm" }
+        ],
+        "configurationSnippets": [
+          { "label": "MacPocket: Run TLCS-900/H source", "body": { "type": "macpocket", "request": "launch", "name": "Run on MacPocket", "program": "^\"\\${workspaceFolder}/${1:main.asm}\"" } },
+          { "label": "MacPocket: Run a ROM, with symbols", "body": { "type": "macpocket", "request": "launch", "name": "Run the ROM on MacPocket", "program": "^\"\\${workspaceFolder}/${1:build/game.ngc}\"", "symbols": "^\"\\${workspaceFolder}/${2:build/game.map}\"" } },
+          { "label": "MacPocket: Attach to the console in the window", "body": { "type": "macpocket", "request": "attach", "name": "Attach to MacPocket" } }
+        ]
+      }
+    ]
+  }
+}
