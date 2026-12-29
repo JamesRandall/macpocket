@@ -87,16 +87,13 @@ There's no public test suite for the TLCS-900/H that we could find, so **the pro
 - **TLCS-900/H**: 20 tests of what the instructions do (every sum of two bytes with and without a carry, shifts, multiplying and dividing, DAA, bits, addressing, blocks, banks, calls, interrupts, micro DMA), 3 that the assembler and disassembler agree about all of them, and 3 of its timing, against figures measured on a console by the authors of the [NgpCraft](https://github.com/Tixul) wiki.
 - **The rest of the console**: 17 tests of the picture, its raster effects, timers, the watchdog, the clock, sound, flash cartridges and the BIOS's calls; and 10 of states, going back, breakpoints, saving, and playing the included games through.
 - **Z80**: ZEXALL's 67 tests, which come with it; and all the files of SingleStepTests' z80 suite, if `SST_Z80` is its `v1` folder.
-- **Homebrew**: 88 free ROMs, most of them the NgpCraft authors' small programs, run for some seconds with a few buttons pressed without one of them crashing. We looked at their pictures by eye; that isn't proof that they're right.
+- **Homebrew**: 88 free ROMs, most of them the NgpCraft authors' small programs, run for some seconds with a few buttons pressed without one of them crashing. We looked at their pictures by eye.
 
 It runs about 33 to 40 times faster than a real console on an M-series Mac without a window, 33 times in the app at full speed, and 25 to 28 times as WebAssembly in Node.
-
-No commercial games have been tried, and neither the picture nor the sound has been compared with a real console's.
 
 ## What it doesn't do yet
 
 - The link cable: programs find nobody at the other end.
-- A console's own BIOS can be added, but we haven't one, so that's never been tried with a real one.
 - MacPocket's BIOS has the calls that are documented, and none of the console's own screens: no opening, horoscope, calendar or clock. A game that relies on something undocumented in the real one won't find it. Two calls are partly guesses: protecting flash does nothing, and what `GEMODESET` takes is worked out from use.
 - Just when in a line the chip reads its scrolling and colours, and the noise's exact pattern, are our best understanding, and not measured.
 - Batteries: they're always full.
