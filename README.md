@@ -103,3 +103,11 @@ It runs about 33 to 40 times faster than a real console on an M-series Mac witho
 To the authors of the [NgpCraft wiki](https://github.com/Tixul) for measuring a real console and writing it down, and for programs to test with; to everyone else who's documented it over the years; and to the authors of ZEXALL and of [SingleStepTests](https://github.com/SingleStepTests). Licences are in `Licences/`.
 
 MacPocket is free under the GPL, version 3 or later. Neo Geo and Neo Geo Pocket are trademarks of SNK, which has nothing to do with this.
+
+## Licensing
+
+This project is publicly distributed under the GNU General Public License, version 3 or later.
+
+James Randall, as copyright holder, retains the right to distribute and license his original code under alternative terms, including incorporation into proprietary commercial products published under the Playable Things brand.
+
+Third-party components remain subject to their respective licences. This statement does not alter the rights granted to recipients under the GNU General Public License.
