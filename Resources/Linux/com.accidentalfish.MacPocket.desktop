@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=MacPocket
+GenericName=Neo Geo Pocket Emulator
+Comment=The Neo Geo Pocket and Pocket Color: games, a library and a debugger
+Exec=@EXEC@ %U
+Icon=com.accidentalfish.MacPocket
+Terminal=false
+StartupNotify=true
+Categories=Game;Emulator;
+Keywords=Neo Geo Pocket;Color;NGPC;SNK;Emulator;TLCS-900;Handheld;
+MimeType=application/x-neo-geo-pocket-rom;application/x-neo-geo-pocket-color-rom;application/x-macpocket-state;

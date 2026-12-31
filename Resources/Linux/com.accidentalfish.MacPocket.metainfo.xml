@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.accidentalfish.MacPocket</id>
+  <name>MacPocket</name>
+  <summary>A Neo Geo Pocket and Pocket Color emulator</summary>
+  <developer id="com.jamesdrandall">
+    <name>James Randall</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <url type="homepage">https://github.com/JamesRandall/macpocket</url>
+  <url type="bugtracker">https://github.com/JamesRandall/macpocket/issues</url>
+  <launchable type="desktop-id">com.accidentalfish.MacPocket.desktop</launchable>
+  <description>
+    <p>
+      The Neo Geo Pocket Color, or the grey one that came first, with a BIOS
+      of its own. It comes with four small programs, two of them games, and
+      plays the cartridges you own.
+    </p>
+    <ul>
+      <li>A game library, with your own covers</li>
+      <li>Save states, rewind, screenshots and movies</li>
+      <li>A debugger that steps backwards, and windows that look inside the hardware</li>
+      <li>Tools for AI agents to drive the console you're watching</li>
+    </ul>
+  </description>
+  <categories>
+    <category>Game</category>
+    <category>Emulator</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>macpocket</binary>
+    <mediatype>application/x-neo-geo-pocket-rom</mediatype>
+    <mediatype>application/x-neo-geo-pocket-color-rom</mediatype>
+  </provides>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>gamepad</control>
+  </supports>
+</component>

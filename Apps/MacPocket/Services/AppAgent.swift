@@ -1,7 +1,7 @@
 import Foundation
+import Observation
 import PocketAgent
 import PocketKit
-import SwiftUI
 
 /// What agents have done here.
 @MainActor @Observable

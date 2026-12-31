@@ -1,0 +1,5 @@
+Description: Neo Geo Pocket and Pocket Color emulator
+ MacPocket emulates the Neo Geo Pocket Color, and the grey one that came
+ first, with a BIOS of its own. It has a game library, save states and
+ rewind, a debugger that steps backwards, windows that look inside the
+ hardware, and an MCP server for AI agents (macpocket-mcp).

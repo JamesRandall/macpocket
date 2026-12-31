@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The files MacPocket opens, for the desktop's file manager. (The ROMs' types are the desktop's own already, but for .npc.) -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-neo-geo-pocket-color-rom">
+    <comment>Neo Geo Pocket Color ROM</comment>
+    <glob pattern="*.ngc"/>
+    <glob pattern="*.npc"/>
+  </mime-type>
+  <mime-type type="application/x-macpocket-state">
+    <comment>MacPocket save state</comment>
+    <generic-icon name="application-x-generic"/>
+    <glob pattern="*.macpocketstate"/>
+  </mime-type>
+</mime-info>
